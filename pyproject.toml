@@ -7,7 +7,7 @@ name = "canipypi"
 dynamic = ["version"]
 description = "Check whether PyPI will accept a project name."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "Apache-2.0"
 authors = [{ name = "canipypi contributors" }]
 classifiers = [
@@ -35,6 +35,7 @@ dev = [
 [project.urls]
 Homepage = "https://github.com/AnswerDotAI/canipypi"
 
+Documentation = "https://AnswerDotAI.github.io/canipypi/"
 [tool.setuptools.dynamic]
 version = { attr = "canipypi.__version__" }
 
