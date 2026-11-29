@@ -36,6 +36,9 @@ dev = [
 Homepage = "https://github.com/AnswerDotAI/canipypi"
 
 Documentation = "https://AnswerDotAI.github.io/canipypi/"
+
+[project.entry-points.nbdev]
+canipypi = "canipypi._modidx:d"
 [tool.setuptools.dynamic]
 version = { attr = "canipypi.__version__" }
 
