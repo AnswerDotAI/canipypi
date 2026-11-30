@@ -23,7 +23,7 @@ from itertools import chain
 import httpx, stdlib_list
 from packaging.utils import InvalidName, canonicalize_name
 
-__all__ = ['check_name', 'NameCheck', 'pypi_names', 'ultranormalize']
+__all__ = ['check_name', 'NameCheck', 'pypi_names', 'ultranormalize', 'main']
 
 _SIMPLE_URL = 'https://pypi.org/simple/'
 _SIMPLE_ACCEPT = 'application/vnd.pypi.simple.v1+json'
