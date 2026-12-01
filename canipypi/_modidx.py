@@ -10,8 +10,11 @@ d = { 'settings': { 'branch': 'main',
                                'canipypi.core.NameCheck': ('api/core.html#namecheck', 'canipypi/core.py'),
                                'canipypi.core.NameCheck.available': ('api/core.html#namecheck.available', 'canipypi/core.py'),
                                'canipypi.core.pypi_names': ('api/core.html#pypi_names', 'canipypi/core.py'),
-                               'canipypi.core.ultranormalize': ('api/core.html#ultranormalize', 'canipypi/core.py')},
+                               'canipypi.core.ultranormalize': ('api/core.html#ultranormalize', 'canipypi/core.py'),
+                               'canipypi.core.main': ('api/core.html#main', 'canipypi/core.py')},
             'canipypi.manage': { 'canipypi.manage': ('api/manage.html', 'canipypi/manage.py'),
                                  'canipypi.manage.release_sizes': ('api/manage.html#release_sizes', 'canipypi/manage.py'),
                                  'canipypi.manage.delete_release': ('api/manage.html#delete_release', 'canipypi/manage.py'),
                                  'canipypi.manage.prune_releases': ('api/manage.html#prune_releases', 'canipypi/manage.py')}}}
+
+docs = {'API': ['canipypi.core', 'canipypi.manage']}
