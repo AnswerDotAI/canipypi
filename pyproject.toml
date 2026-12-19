@@ -4,7 +4,6 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "canipypi"
-dynamic = ["version"]
 description = "Check whether PyPI will accept a project name."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,6 +19,7 @@ dependencies = [
   "packaging",
   "stdlib-list",
 ]
+version = "0.1.2"
 
 [project.scripts]
 canipypi = "canipypi:main"
@@ -39,8 +39,5 @@ Documentation = "https://AnswerDotAI.github.io/canipypi/"
 
 [project.entry-points.fastship]
 canipypi = "canipypi._modidx:d"
-[tool.setuptools.dynamic]
-version = { attr = "canipypi.__version__" }
-
 [tool.setuptools.packages.find]
 include = ["canipypi"]
