@@ -13,12 +13,9 @@ Network calls in `pypi_names` raise `httpx.HTTPError` on request failures.
 # - order: 1
 # - title: Checking project names
 
-from __future__ import annotations
-
 import argparse
 from dataclasses import dataclass
 from functools import cache
-from itertools import chain
 
 import httpx, stdlib_list
 from packaging.utils import InvalidName, canonicalize_name
@@ -30,19 +27,28 @@ _SIMPLE_ACCEPT = 'application/vnd.pypi.simple.v1+json'
 _ULTRA_TRANS = str.maketrans({'.': None, '_': None, '-': None, 'i': '1', 'l': '1', 'o': '0'})
 
 
-def _namespace_stdlib_list(module_list):
-    for module_name in module_list:
-        parts = module_name.split(".")
-        for i, _ in enumerate(parts): yield ".".join(parts[: i + 1])
+def _stdlib_names():
+    modules = {m for v in stdlib_list.short_versions for m in stdlib_list.stdlib_list(v)}
+    for name in modules:
+        while name:
+            yield canonicalize_name(name.strip('-_.'))
+            name = name.rpartition('.')[0]
 
 
-_STDLIB_NAMES = {
-    canonicalize_name(s.rstrip("-_.").lstrip("-_."))
-    for s in chain.from_iterable(
-        _namespace_stdlib_list(stdlib_list.stdlib_list(version))
-        for version in stdlib_list.short_versions
-    )
-}
+_STDLIB_NAMES = set(_stdlib_names())
+
+
+@dataclass(frozen=True)
+class NameCheck:
+    "Outcome of checking a candidate PyPI project name."
+    name: str                   # Candidate project name as passed in
+    reason: str | None = None   # Rejection reason (`'invalid'`, `'stdlib'`, `'existing'`, `'similar'`), or `None` when available
+    conflict: str | None = None # Conflicting registered project name when `reason` is `'existing'` or `'similar'`
+
+    @property
+    def available(self) -> bool:
+        "Return `True` when `name` passed all checks."
+        return self.reason is None
 
 
 def check_name(
@@ -66,19 +72,6 @@ def check_name(
         if similar is None and ultranormalize(project) == ultranormalized: similar = project
     if similar is not None: return NameCheck(name, 'similar', similar)
     return NameCheck(name)
-
-
-@dataclass(frozen=True)
-class NameCheck:
-    "Outcome of checking a candidate PyPI project name."
-    name: str                   # Candidate project name as passed in
-    reason: str | None = None   # Rejection reason (`'invalid'`, `'stdlib'`, `'existing'`, `'similar'`), or `None` when available
-    conflict: str | None = None # Conflicting registered project name when `reason` is `'existing'` or `'similar'`
-
-    @property
-    def available(self) -> bool:
-        "Return `True` when `name` passed all checks."
-        return self.reason is None
 
 
 @cache
