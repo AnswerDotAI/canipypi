@@ -65,11 +65,12 @@ def check_name(
     if normalized in _STDLIB_NAMES: return NameCheck(name, 'stdlib')
     if projects is None: projects = pypi_names()
 
+    ultra = ultranormalize(name)
     similar = None
-    ultranormalized = ultranormalize(name)
     for project in projects:
+        if ultranormalize(project) != ultra: continue
         if canonicalize_name(project) == normalized: return NameCheck(name, 'existing', project)
-        if similar is None and ultranormalize(project) == ultranormalized: similar = project
+        if similar is None: similar = project
     if similar is not None: return NameCheck(name, 'similar', similar)
     return NameCheck(name)
 

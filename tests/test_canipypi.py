@@ -4,7 +4,7 @@ from canipypi import check_name, ultranormalize
 def test_name_checks():
     assert ultranormalize('Bloom_Filter') == 'b100mf11ter'
 
-    projects = ['Friendly_Bard', 'BloomFilter']
+    projects = ['FriendlyBard', 'Friendly_Bard', 'BloomFilter']
 
     result = check_name('-bad', projects)
     assert not result.available and result.reason == 'invalid'
