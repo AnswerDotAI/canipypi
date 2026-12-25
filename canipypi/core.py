@@ -101,10 +101,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='Check whether PyPI will accept a project name.')
     parser.add_argument('names', nargs='+', metavar='name')
     args = parser.parse_args(argv)
-    ok = True
+    status = 0
     for name in args.names:
         try: result = check_name(name)
         except httpx.HTTPError as error: parser.exit(2, f'canipypi: PyPI request failed: {error}\n')
         print(_message(result))
-        ok = ok and result.available
-    return int(not ok)
+        if not result.available: status = 1
+    return status
