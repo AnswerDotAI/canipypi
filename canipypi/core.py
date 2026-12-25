@@ -1,6 +1,6 @@
 """Check candidate PyPI project names against PyPI's public naming rules.
 
-`check_name` validates syntax, checks against Python standard-library module names across Python versions, and compares against registered PyPI names using PEP 503 normalization and Warehouse's confusable-character normalization (`ultranormalize`). `pypi_names` caches the downloaded PyPI Simple index for the lifetime of the process.
+`check_name` validates syntax, checks against Python standard-library module names across Python versions, and compares against registered PyPI names using PEP 503 normalization and Warehouse's confusable-character normalization. `pypi_names` caches the downloaded PyPI Simple index for the lifetime of the process.
 
 ```{python}
 res = check_name('unicodemath', ['numpy', 'scipy'])
@@ -20,23 +20,22 @@ from functools import cache
 import httpx, stdlib_list
 from packaging.utils import InvalidName, canonicalize_name
 
-__all__ = ['check_name', 'NameCheck', 'pypi_names', 'ultranormalize', 'main']
+__all__ = ['check_name', 'NameCheck', 'pypi_names', 'main']
 
 _SIMPLE_URL = 'https://pypi.org/simple/'
 _SIMPLE_ACCEPT = 'application/vnd.pypi.simple.v1+json'
 _ULTRA_TRANS = str.maketrans({'.': None, '_': None, '-': None, 'i': '1', 'l': '1', 'o': '0'})
 
 
+@cache
 def _stdlib_names():
+    names = set()
     modules = {m for v in stdlib_list.short_versions for m in stdlib_list.stdlib_list(v)}
     for name in modules:
         while name:
-            yield canonicalize_name(name.strip('-_.'))
+            names.add(canonicalize_name(name.strip('-_.')))
             name = name.rpartition('.')[0]
-
-
-_STDLIB_NAMES = set(_stdlib_names())
-
+    return names
 
 @dataclass(frozen=True)
 class NameCheck:
@@ -57,18 +56,18 @@ def check_name(
 ) -> NameCheck:                        # Result with `available`, `reason`, and any `conflict`
     """Check a project name against the public rules enforced by PyPI.
 
-    Validates PEP 508 syntax, rejects standard-library module names, then checks for exact PEP 503 matches (`reason='existing'`) and confusable `ultranormalize` matches (`reason='similar'`).
+    Validate PEP 508 syntax and reject standard-library module names. An exact PEP 503 match (`reason='existing'`) takes priority over a similar name (`reason='similar'`). Similarity ignores case, dots, underscores and hyphens, treating `i` and `l` as `1` and `o` as `0`.
     """
     try: normalized = canonicalize_name(name, validate=True)
     except InvalidName: return NameCheck(name, 'invalid')
 
-    if normalized in _STDLIB_NAMES: return NameCheck(name, 'stdlib')
+    if normalized in _stdlib_names(): return NameCheck(name, 'stdlib')
     if projects is None: projects = pypi_names()
 
-    ultra = ultranormalize(name)
+    ultra = name.lower().translate(_ULTRA_TRANS)
     similar = None
     for project in projects:
-        if ultranormalize(project) != ultra: continue
+        if project.lower().translate(_ULTRA_TRANS) != ultra: continue
         if canonicalize_name(project) == normalized: return NameCheck(name, 'existing', project)
         if similar is None: similar = project
     if similar is not None: return NameCheck(name, 'similar', similar)
@@ -81,13 +80,6 @@ def pypi_names() -> list[str]: # Registered project names from the PyPI Simple J
     response = httpx.get(_SIMPLE_URL, headers={'Accept': _SIMPLE_ACCEPT}, follow_redirects=True, timeout=30)
     response.raise_for_status()
     return [project['name'] for project in response.json()['projects']]
-
-
-def ultranormalize(
-    name: str, # Project name to normalize
-) -> str:      # Lowercased name with separators removed and `i`/`l` -> `1`, `o` -> `0`
-    "Apply Warehouse's extra normalization for confusable project names."
-    return name.lower().translate(_ULTRA_TRANS)
 
 
 def _message(result):

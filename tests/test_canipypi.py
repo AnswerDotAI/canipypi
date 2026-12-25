@@ -1,9 +1,7 @@
-from canipypi import check_name, ultranormalize
+from canipypi import check_name
 
 
 def test_name_checks():
-    assert ultranormalize('Bloom_Filter') == 'b100mf11ter'
-
     projects = ['FriendlyBard', 'Friendly_Bard', 'BloomFilter']
 
     result = check_name('-bad', projects)
@@ -15,7 +13,7 @@ def test_name_checks():
     result = check_name('friendly.bard', projects)
     assert not result.available and result.reason == 'existing' and result.conflict == 'Friendly_Bard'
 
-    result = check_name('bloom-filter', projects)
+    result = check_name('b100m-f11ter', projects)
     assert not result.available and result.reason == 'similar' and result.conflict == 'BloomFilter'
 
     result = check_name('fresh-name', projects)
