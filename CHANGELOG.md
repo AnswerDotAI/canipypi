@@ -1,5 +1,12 @@
 <!-- do not remove -->
 
+## 0.1.3
+
+### Breaking Changes
+
+- Remove ultranormalize and defer standard-library name loading ([#4](https://github.com/AnswerDotAI/canipypi/pull/4)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.1.2
 
 ### Bug Fixes
